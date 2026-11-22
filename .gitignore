@@ -26,3 +26,4 @@ dist-ssr
 # Local shell wrappers
 powershell.bat
 powershell.cmd
+push-to-github.bat
