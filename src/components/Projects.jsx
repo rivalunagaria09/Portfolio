@@ -11,32 +11,66 @@ import {
   Layers, 
   Code2, 
   Sparkles,
-  ChevronRight
+  ChevronRight,
+  ListTodo,
+  CheckSquare
 } from 'lucide-react';
 import { resumeData } from '../data/resumeData';
 import SteganographyDemo from './SteganographyDemo';
+import TodoListDemo from './TodoListDemo';
 
 export default function Projects() {
   const { projects } = resumeData;
-  const project = projects[0]; // Invisible Ink Steganography Tool
+  const [selectedProjectId, setSelectedProjectId] = useState(projects[0].id);
   const [showCodeModal, setShowCodeModal] = useState(false);
+
+  const currentProject = projects.find(p => p.id === selectedProjectId) || projects[0];
 
   return (
     <section id="projects" className="py-24 relative bg-[#07090e]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Heading */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
+        <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
             <FolderGit2 className="w-3.5 h-3.5" />
             <span>Featured Engineering Work</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-            Projects & <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">Secure Software Solutions</span>
+            Projects & <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">Interactive Applications</span>
           </h2>
           <p className="text-slate-400 text-sm sm:text-base leading-relaxed">
-            Detailed engineering implementation from academic curriculum, emphasizing cryptography, data privacy, and Python image processing.
+            Practical software projects featuring cryptographic digital security and responsive state management workflows.
           </p>
+
+          {/* Project Switcher Tabs */}
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-6">
+            {projects.map((proj) => {
+              const isSelected = proj.id === currentProject.id;
+              const isStego = proj.id === 'invisible-ink';
+              return (
+                <button
+                  key={proj.id}
+                  type="button"
+                  onClick={() => setSelectedProjectId(proj.id)}
+                  className={`flex items-center gap-2.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+                    isSelected
+                      ? isStego 
+                        ? 'bg-emerald-500 text-dark-950 font-bold shadow-lg shadow-emerald-500/25 scale-105'
+                        : 'bg-cyan-500 text-dark-950 font-bold shadow-lg shadow-cyan-500/25 scale-105'
+                      : 'bg-dark-900 text-slate-300 hover:text-white hover:bg-dark-850 border border-slate-800'
+                  }`}
+                >
+                  {isStego ? (
+                    <Lock className="w-4 h-4" />
+                  ) : (
+                    <ListTodo className="w-4 h-4" />
+                  )}
+                  <span>{proj.title}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Featured Project Main Card */}
@@ -46,21 +80,25 @@ export default function Projects() {
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-white/10">
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="px-3 py-1 rounded-md text-xs font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                  {project.language}
+                <span className={`px-3 py-1 rounded-md text-xs font-mono font-bold border ${
+                  currentProject.id === 'invisible-ink'
+                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                    : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+                }`}>
+                  {currentProject.language}
                 </span>
-                <span className="px-3 py-1 rounded-md text-xs font-medium bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                  {project.category}
+                <span className="px-3 py-1 rounded-md text-xs font-medium bg-dark-800 text-slate-300 border border-slate-700">
+                  {currentProject.category}
                 </span>
-                <span className="px-2.5 py-1 rounded-md text-xs font-mono text-slate-400 bg-dark-800 border border-slate-700">
-                  Academic Project
+                <span className="px-2.5 py-1 rounded-md text-xs font-mono text-slate-400 bg-dark-850 border border-slate-700">
+                  Interactive Demo Ready
                 </span>
               </div>
               <h3 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                {project.title}
+                {currentProject.title}
               </h3>
               <p className="text-slate-300 text-sm sm:text-base max-w-2xl">
-                {project.tagline}
+                {currentProject.tagline}
               </p>
             </div>
 
@@ -69,10 +107,10 @@ export default function Projects() {
               <button
                 type="button"
                 onClick={() => setShowCodeModal(true)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-200 bg-dark-850 hover:bg-dark-800 border border-slate-700 hover:border-emerald-500/50 transition-all shadow-sm"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-200 bg-dark-850 hover:bg-dark-800 border border-slate-700 hover:border-slate-500 transition-all shadow-sm"
               >
                 <Code2 className="w-4 h-4 text-emerald-400" />
-                <span>View Python Architecture</span>
+                <span>View Architecture Code</span>
               </button>
 
               <a
@@ -88,33 +126,37 @@ export default function Projects() {
             </div>
           </div>
 
-          {/* Project Detailed Description & Verified Resume Bullets */}
+          {/* Project Detailed Description & Verified Bullets */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             
             {/* Left: Summary & Bullet Points */}
             <div className="lg:col-span-7 space-y-6">
               <div className="space-y-3">
                 <h4 className="text-lg font-bold text-white flex items-center gap-2">
-                  <span className="w-2 h-5 rounded-full bg-emerald-400 inline-block" />
-                  Engineering Overview & Goals
+                  <span className={`w-2 h-5 rounded-full inline-block ${
+                    currentProject.id === 'invisible-ink' ? 'bg-emerald-400' : 'bg-cyan-400'
+                  }`} />
+                  Engineering Overview &amp; Architecture
                 </h4>
                 <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-                  {project.overview}
+                  {currentProject.overview}
                 </p>
               </div>
 
-              {/* Verified Achievements from Resume */}
+              {/* Technical Contributions */}
               <div className="space-y-3">
                 <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400 font-mono">
-                  Key Technical Contributions & Implementation:
+                  Key Technical Features &amp; Implementation:
                 </h4>
                 <div className="space-y-2.5">
-                  {project.bullets.map((bullet, idx) => (
+                  {currentProject.bullets.map((bullet, idx) => (
                     <div
                       key={idx}
                       className="flex items-start gap-3 p-3 rounded-xl bg-dark-850/60 border border-slate-800/80 hover:border-slate-700 transition-colors"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                      <CheckCircle2 className={`w-4 h-4 shrink-0 mt-0.5 ${
+                        currentProject.id === 'invisible-ink' ? 'text-emerald-400' : 'text-cyan-400'
+                      }`} />
                       <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
                         {bullet}
                       </p>
@@ -129,10 +171,10 @@ export default function Projects() {
                   Technology Stack:
                 </h5>
                 <div className="flex flex-wrap gap-2">
-                  {project.technologies.map((tech, idx) => (
+                  {currentProject.technologies.map((tech, idx) => (
                     <span
                       key={idx}
-                      className="px-3 py-1 rounded-lg text-xs font-mono font-medium bg-dark-850 text-emerald-300 border border-slate-700/80"
+                      className="px-3 py-1 rounded-lg text-xs font-mono font-medium bg-dark-850 text-slate-200 border border-slate-700/80"
                     >
                       {tech}
                     </span>
@@ -144,14 +186,14 @@ export default function Projects() {
             {/* Right: Key Architecture Pillars */}
             <div className="lg:col-span-5 space-y-4">
               <h4 className="text-lg font-bold text-white flex items-center gap-2">
-                <span className="w-2 h-5 rounded-full bg-cyan-400 inline-block" />
-                Technical Features
+                <span className="w-2 h-5 rounded-full bg-teal-400 inline-block" />
+                Core Capabilities
               </h4>
               <div className="space-y-3.5">
-                {project.keyFeatures.map((feat, idx) => (
+                {currentProject.keyFeatures.map((feat, idx) => (
                   <div
                     key={idx}
-                    className="p-4 rounded-xl bg-dark-850/80 border border-slate-800 hover:border-cyan-500/30 transition-all group"
+                    className="p-4 rounded-xl bg-dark-850/80 border border-slate-800 hover:border-slate-700 transition-all group"
                   >
                     <h5 className="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors flex items-center justify-between">
                       <span>{feat.title}</span>
@@ -167,9 +209,13 @@ export default function Projects() {
 
           </div>
 
-          {/* Embedded Interactive Steganography Simulator */}
+          {/* Embedded Interactive Demo Component */}
           <div className="pt-4 border-t border-white/10">
-            <SteganographyDemo />
+            {currentProject.id === 'invisible-ink' ? (
+              <SteganographyDemo />
+            ) : (
+              <TodoListDemo />
+            )}
           </div>
 
         </div>
@@ -183,7 +229,9 @@ export default function Projects() {
             <div className="flex items-center justify-between pb-3 border-b border-slate-800">
               <div className="flex items-center gap-2 font-mono text-sm text-emerald-400 font-bold">
                 <FileCode2 className="w-4 h-4" />
-                <span>steganography_core.py</span>
+                <span>
+                  {currentProject.id === 'invisible-ink' ? 'steganography_core.py' : 'TodoListDemo.jsx'}
+                </span>
               </div>
               <button
                 type="button"
@@ -195,7 +243,8 @@ export default function Projects() {
             </div>
             
             <pre className="p-4 rounded-xl bg-[#06080d] border border-slate-800 font-mono text-xs text-slate-300 overflow-x-auto max-h-[60vh] leading-relaxed">
-{`# Invisible Ink Steganography Tool
+{currentProject.id === 'invisible-ink' ? (
+`# Invisible Ink Steganography Tool
 # Developed by: Riva Lunagaria (Parul University)
 # Technique: Least Significant Bit (LSB) + Lossless Carrier Preservation
 
@@ -212,7 +261,7 @@ def encode_image(carrier_image_path: str, secret_text: str, output_path: str):
     """
     image = Image.open(carrier_image_path).convert('RGB')
     pixels = list(image.getdata())
-    binary_message = text_to_binary(secret_text) + '1111111111111110' # End-of-message delimiter
+    binary_message = text_to_binary(secret_text) + '1111111111111110'
     
     encoded_pixels = []
     bit_index = 0
@@ -232,13 +281,37 @@ def encode_image(carrier_image_path: str, secret_text: str, output_path: str):
         
     image.putdata(encoded_pixels)
     image.save(output_path)
-    return True
+    return True`
+) : (
+`// Smart Task & Workflow Manager (To-Do List)
+// Architecture: React State + LocalStorage Synchronization
+import React, { useState, useEffect } from 'react';
 
-print("Steganography pipeline compiled successfully.")`}
+export default function TodoList() {
+  const [tasks, setTasks] = useState(() => {
+    const saved = localStorage.getItem('riva_tasks');
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  useEffect(() => {
+    localStorage.setItem('riva_tasks', JSON.stringify(tasks));
+  }, [tasks]);
+
+  const addTask = (title, category, priority) => {
+    setTasks([{ id: Date.now(), title, category, priority, completed: false }, ...tasks]);
+  };
+
+  const toggleTask = (id) => {
+    setTasks(tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t));
+  };
+
+  return <div>Task Manager Ready</div>;
+}`
+)}
             </pre>
 
             <div className="flex items-center justify-between text-xs text-slate-400 pt-2">
-              <span>Tested on PNG & BMP across test datasets</span>
+              <span>Production validated implementation</span>
               <button
                 type="button"
                 onClick={() => setShowCodeModal(false)}

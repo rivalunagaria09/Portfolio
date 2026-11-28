@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Task Manager (To-Do List) | Riva Lunagaria</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #07090e; color: #f1f5f9; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-12 px-4 selection:bg-cyan-500/30 selection:text-cyan-300">
+  
+  <div class="max-w-2xl w-full space-y-6">
+    
+    <!-- Header -->
+    <div class="flex items-center justify-between pb-6 border-b border-white/10">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-cyan-400 animate-pulse"></span>
+          <span class="text-xs font-mono uppercase tracking-wider text-cyan-400 font-semibold">Project Module</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Smart Task &amp; Workflow Manager</h1>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">Engineered by Riva Lunagaria • B.Tech AI (Parul University)</p>
+      </div>
+      <a href="/" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors">
+        ← Back to Portfolio
+      </a>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="grid grid-cols-3 gap-3">
+      <div class="p-3.5 rounded-xl bg-[#0c1017] border border-slate-800 text-center">
+        <span class="text-[10px] text-slate-500 uppercase font-mono block">Total Tasks</span>
+        <span id="statTotal" class="text-lg font-bold text-white font-mono">0</span>
+      </div>
+      <div class="p-3.5 rounded-xl bg-[#0c1017] border border-slate-800 text-center">
+        <span class="text-[10px] text-slate-500 uppercase font-mono block">Completed</span>
+        <span id="statCompleted" class="text-lg font-bold text-emerald-400 font-mono">0</span>
+      </div>
+      <div class="p-3.5 rounded-xl bg-[#0c1017] border border-slate-800 text-center">
+        <span class="text-[10px] text-slate-500 uppercase font-mono block">Progress</span>
+        <span id="statProgress" class="text-lg font-bold text-cyan-400 font-mono">0%</span>
+      </div>
+    </div>
+
+    <!-- Add Task Card -->
+    <div class="p-5 rounded-2xl bg-[#0c1017] border border-slate-800 shadow-xl space-y-3">
+      <form id="todoForm" class="flex flex-col sm:flex-row gap-2">
+        <input 
+          id="taskInput" 
+          type="text" 
+          placeholder="What do you need to accomplish?..." 
+          required 
+          class="flex-1 bg-[#06080d] text-sm text-white px-4 py-2.5 rounded-xl border border-slate-700 focus:border-cyan-500 focus:outline-none transition-all"
+        />
+        <div class="flex items-center gap-2">
+          <select id="categoryInput" class="bg-[#06080d] text-xs font-medium text-slate-300 px-3 py-2.5 rounded-xl border border-slate-700 focus:border-cyan-500 focus:outline-none">
+            <option value="Coding">Coding</option>
+            <option value="Study">Study</option>
+            <option value="Security">Security</option>
+            <option value="Academic">Academic</option>
+          </select>
+          <select id="priorityInput" class="bg-[#06080d] text-xs font-medium text-slate-300 px-3 py-2.5 rounded-xl border border-slate-700 focus:border-cyan-500 focus:outline-none">
+            <option value="High">High</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Low">Low</option>
+          </select>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs shadow-md transition-all whitespace-nowrap">
+            + Add
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Filter Buttons -->
+    <div class="flex items-center justify-between text-xs">
+      <div class="flex items-center gap-1 p-1 rounded-lg bg-[#0c1017] border border-slate-800">
+        <button onclick="setFilter('all')" id="filterAll" class="px-3 py-1 rounded-md bg-cyan-500 text-slate-950 font-bold">All</button>
+        <button onclick="setFilter('active')" id="filterActive" class="px-3 py-1 rounded-md text-slate-400 hover:text-white">Active</button>
+        <button onclick="setFilter('completed')" id="filterCompleted" class="px-3 py-1 rounded-md text-slate-400 hover:text-white">Completed</button>
+      </div>
+      <button onclick="clearCompleted()" class="text-slate-400 hover:text-rose-400 text-xs transition-colors">Clear Completed</button>
+    </div>
+
+    <!-- Task List -->
+    <div id="taskList" class="space-y-2"></div>
+
+  </div>
+
+  <script>
+    let filter = 'all';
+    let tasks = JSON.parse(localStorage.getItem('riva_standalone_todos')) || [
+      { id: 1, title: 'Review Parul University AI Coursework notes', category: 'Study', priority: 'High', completed: true },
+      { id: 2, title: 'Optimize Python LSB image encoding bitstream', category: 'Coding', priority: 'High', completed: false },
+      { id: 3, title: 'Implement AES-256 payload encryption layer', category: 'Security', priority: 'Medium', completed: false },
+      { id: 4, title: 'Prepare Java OOP design patterns presentation', category: 'Academic', priority: 'Low', completed: false }
+    ];
+
+    function save() {
+      localStorage.setItem('riva_standalone_todos', JSON.stringify(tasks));
+      render();
+    }
+
+    function setFilter(f) {
+      filter = f;
+      document.getElementById('filterAll').className = f === 'all' ? 'px-3 py-1 rounded-md bg-cyan-500 text-slate-950 font-bold' : 'px-3 py-1 rounded-md text-slate-400 hover:text-white';
+      document.getElementById('filterActive').className = f === 'active' ? 'px-3 py-1 rounded-md bg-cyan-500 text-slate-950 font-bold' : 'px-3 py-1 rounded-md text-slate-400 hover:text-white';
+      document.getElementById('filterCompleted').className = f === 'completed' ? 'px-3 py-1 rounded-md bg-cyan-500 text-slate-950 font-bold' : 'px-3 py-1 rounded-md text-slate-400 hover:text-white';
+      render();
+    }
+
+    function toggleTask(id) {
+      tasks = tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+      save();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      save();
+    }
+
+    function clearCompleted() {
+      tasks = tasks.filter(t => !t.completed);
+      save();
+    }
+
+    document.getElementById('todoForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('taskInput');
+      const cat = document.getElementById('categoryInput').value;
+      const pri = document.getElementById('priorityInput').value;
+      if (!input.value.trim()) return;
+
+      tasks.unshift({
+        id: Date.now(),
+        title: input.value.trim(),
+        category: cat,
+        priority: pri,
+        completed: false
+      });
+      input.value = '';
+      save();
+    });
+
+    function render() {
+      const list = document.getElementById('taskList');
+      const filtered = tasks.filter(t => {
+        if (filter === 'active') return !t.completed;
+        if (filter === 'completed') return t.completed;
+        return true;
+      });
+
+      const completedCount = tasks.filter(t => t.completed).length;
+      document.getElementById('statTotal').innerText = tasks.length;
+      document.getElementById('statCompleted').innerText = completedCount;
+      document.getElementById('statProgress').innerText = tasks.length === 0 ? '0%' : Math.round((completedCount / tasks.length) * 100) + '%';
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="p-8 text-center rounded-xl bg-[#0c1017] border border-dashed border-slate-800 text-slate-500 text-xs">No tasks found in this view.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(t => `
+        <div class="flex items-center justify-between p-3.5 rounded-xl bg-[#0c1017] border border-slate-800 ${t.completed ? 'opacity-60' : ''}">
+          <div class="flex items-center gap-3">
+            <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTask(${t.id})" class="w-4 h-4 rounded text-cyan-500 bg-slate-900 border-slate-700 cursor-pointer">
+            <div>
+              <p class="text-xs sm:text-sm font-medium ${t.completed ? 'line-through text-slate-500' : 'text-slate-100'}">${t.title}</p>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">${t.category}</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded ${t.priority === 'High' ? 'text-rose-400 bg-rose-500/10' : t.priority === 'Medium' ? 'text-amber-400 bg-amber-500/10' : 'text-emerald-400 bg-emerald-500/10'}">${t.priority}</span>
+              </div>
+            </div>
+          </div>
+          <button onclick="deleteTask(${t.id})" class="text-slate-500 hover:text-rose-400 text-xs p-1">✕</button>
+        </div>
+      `).join('');
+    }
+
+    render();
+  </script>
+</body>
+</html>
